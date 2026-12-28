@@ -533,6 +533,13 @@ class MainService : Service() {
 
     @Synchronized
     private fun startMicrophoneCapture(startAudio: () -> Boolean): Boolean {
+        // HorizonDesk ne déclare plus le micro (ni l'autorisation, ni le type de service) :
+        // l'assistance ne se sert pas du son. Sans cette garde, demander le type
+        // « microphone » lèverait une exception que rien n'attrape (type absent du manifeste).
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            return false
+        }
         if (!setMicrophoneForegroundService(true)) {
             return false
         }
