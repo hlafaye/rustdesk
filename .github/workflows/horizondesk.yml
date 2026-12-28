@@ -660,6 +660,27 @@ jobs:
           popd
           mkdir -p signed-apk
           mv ./flutter/build/app/outputs/flutter-apk/app-${{ env.reltype }}.apk signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk
+          # ─── App Bundle pour Google Play (application privée, tablettes enrôlées) ──
+          # Play ne prend qu'un App Bundle. Même code, mêmes bibliothèques que l'APK.
+          # Il sort signé par la clé de débogage de Gradle : on retire cette
+          # signature, l'étape suivante pose la nôtre (clé d'importation).
+          pushd flutter
+          flutter build appbundle "--${{ env.reltype }}" --target-platform android-arm64,android-arm,android-x64
+          popd
+          mkdir -p signed-aab
+          mv ./flutter/build/app/outputs/bundle/${{ env.reltype }}/app-${{ env.reltype }}.aab signed-aab/horizondesk-${{ env.VERSION }}.aab
+          zip -d signed-aab/horizondesk-${{ env.VERSION }}.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          # Google Play exige des bibliothèques natives alignées sur 16 Ko (Android 15+).
+          # On l'affiche et on échoue ici plutôt qu'à l'envoi chez Google.
+          READELF=${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf
+          echo "=== alignement des bibliothèques 64 bits (attendu : 0x4000) ==="
+          mauvais=0
+          for so in ./flutter/android/app/src/main/jniLibs/arm64-v8a/*.so ./flutter/android/app/src/main/jniLibs/x86_64/*.so; do
+            al=$($READELF -lW "$so" | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')
+            echo "$so : $al"
+            for v in $al; do [ $((v)) -ge 16384 ] || mauvais=1; done
+          done
+          [ "$mauvais" = 0 ] || { echo "::error::bibliothèque native non alignée sur 16 Ko"; exit 1; }
 
       # https://github.com/r0adkll/sign-android-release/issues/84#issuecomment-1889636075
       - name: Setup sign tool version variable
@@ -682,6 +703,28 @@ jobs:
         env:
           # env.ANDROID_SIGN_TOOL_VERSION is set by Step "Setup sign tool version variable"
           BUILD_TOOLS_VERSION: ${{ env.ANDROID_SIGN_TOOL_VERSION }}
+
+      - uses: r0adkll/sign-android-release@349ebdef58775b1e0d8099458af0816dc79b6407 # v1
+        name: Sign app bundle (clé d'importation Google Play)
+        if: env.ANDROID_SIGNING_KEY != null
+        id: sign-bundle
+        with:
+          releaseDirectory: ./signed-aab
+          signingKeyBase64: ${{ secrets.ANDROID_SIGNING_KEY }}
+          alias: ${{ secrets.ANDROID_ALIAS }}
+          keyStorePassword: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
+          keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        env:
+          BUILD_TOOLS_VERSION: ${{ env.ANDROID_SIGN_TOOL_VERSION }}
+
+      # L'App Bundle ne va PAS dans la release publique : il ne sert qu'à l'envoi
+      # chez Google. On le garde comme pièce de la fabrication.
+      - name: Upload app bundle
+        if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: horizondesk-${{ env.VERSION }}.aab
+          path: ${{steps.sign-bundle.outputs.signedReleaseFile}}
 
       - name: Upload Artifacts
         if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
