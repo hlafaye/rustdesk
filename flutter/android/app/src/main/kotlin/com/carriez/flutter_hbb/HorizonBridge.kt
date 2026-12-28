@@ -46,10 +46,21 @@ private const val PREFS = "horizondesk_bridge"
 object HorizonPolicy {
     const val CALLER_PACKAGE = "fr.parsight.horizonpos"
 
-    /** SHA-256 du certificat de signature d'Horizon POS (keystore EAS, relevé sur le build
-     *  production du 27/08/2026). Liste : une rotation de clé ajoute une entrée. */
+    /** SHA-256 des certificats de signature d'Horizon POS admis. Liste : une rotation de
+     *  clé AJOUTE une entrée, elle n'en retire pas tant qu'un poste porte l'ancienne.
+     *
+     *  Horizon POS se distribue de deux façons, signées par deux clés différentes :
+     *  - par fichier (APK) : keystore EAS, relevé sur le build production du 27/08/2026 ;
+     *  - par Google Play (depuis le 28/12/2026) : clés de signature d'application de Play,
+     *    relevées dans la Play Console (Intégrité de l'application). Play a renouvelé la
+     *    clé : selon sa version d'Android, un poste présente l'ancienne ou la nouvelle. */
     val CALLER_CERTS = setOf(
+        // APK — keystore EAS
         "C2:FD:F7:24:D2:67:19:A0:A2:50:58:86:70:B9:BB:BB:6B:EA:F2:6C:44:18:8C:9F:8A:5A:3D:3E:BC:BC:EC:64",
+        // Google Play — clé actuelle
+        "6F:AF:78:4E:93:F6:87:AC:F6:76:59:27:4B:2A:1B:86:0E:92:85:B0:5D:A1:F2:B7:15:86:78:7A:80:F3:B9:2E",
+        // Google Play — clé précédente (première utilisation le 23/09/2026)
+        "F2:3A:3C:9D:BE:B6:58:DC:BC:10:70:D8:71:81:F5:72:86:7A:0F:7D:01:17:D5:44:0B:25:B5:17:60:68:E5:2C",
     )
 
     /** Plafond de l'autorisation. Ce n'est PAS la durée de l'assistance (renouvelée à
