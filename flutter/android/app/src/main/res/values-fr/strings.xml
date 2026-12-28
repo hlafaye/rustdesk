@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_service_description">Permet au support Parsight de toucher l\'écran et de saisir du texte à votre place, pendant une assistance que vous avez acceptée sur cet appareil.</string>
+</resources>
