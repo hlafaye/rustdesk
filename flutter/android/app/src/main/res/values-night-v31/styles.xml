@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- HorizonDesk : depuis Android 12, le système pose l'icône au lancement. On la retire :
+         sinon le logo apparaît entier, disparaît, puis se retrace. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/lancement_vide</item>
+    </style>
+</resources>

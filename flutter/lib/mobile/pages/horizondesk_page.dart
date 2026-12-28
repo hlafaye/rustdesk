@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../models/platform_model.dart';
+import '../widgets/ouverture.dart';
 
 class HzColors {
   static const bg = Color(0xFFEEF0F4);
@@ -82,6 +83,8 @@ class _HorizonDeskPageState extends State<HorizonDeskPage> {
         _st = raw is Map ? Map<String, dynamic>.from(raw) : {};
         _id = id.isNotEmpty ? id : (_st['id'] as String? ?? '');
       });
+      // Assistance en cours : l'écran s'affiche tout de suite, sans l'ouverture.
+      if (_armed || _sharing) Ouverture.retirer();
     } catch (_) {}
   }
 
@@ -178,17 +181,17 @@ class _HorizonDeskPageState extends State<HorizonDeskPage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: compact
               ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [_peaks(), const SizedBox(width: 10), Expanded(child: title)]),
+                  Row(children: [_logo(), const SizedBox(width: 10), Expanded(child: title)]),
                   const SizedBox(height: 10),
                   id,
                 ])
-              : Row(children: [_peaks(), const SizedBox(width: 12), Expanded(child: title), id]),
+              : Row(children: [_logo(), const SizedBox(width: 12), Expanded(child: title), id]),
         ),
       ),
     );
   }
 
-  Widget _peaks() => SizedBox(width: 62, height: 38, child: SvgPicture.asset('assets/horizon_peaks.svg'));
+  Widget _logo() => SizedBox(width: 38, height: 38, child: SvgPicture.asset('assets/hz_desk.svg'));
 
   // ------------------------------------------------------------------ colonnes
 
