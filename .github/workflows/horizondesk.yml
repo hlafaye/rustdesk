@@ -664,6 +664,13 @@ jobs:
           # Play ne prend qu'un App Bundle. Même code, mêmes bibliothèques que l'APK.
           # Il sort signé par la clé de débogage de Gradle : on retire cette
           # signature, l'étape suivante pose la nôtre (clé d'importation).
+          # La protection automatique de Google Play exige Android 7 (SDK 24). On relève
+          # le minimum pour l'App Bundle SEUL, après l'APK : le téléchargement direct
+          # garde Android 5.1. La caisse, elle, demande déjà Android 8.
+          g=flutter/android/app/build.gradle
+          grep -qE '^ *minSdkVersion 22$' "$g"
+          sed -i -E 's/^( *)minSdkVersion 22$/\1minSdkVersion 24/' "$g"
+          grep -qE '^ *minSdkVersion 24$' "$g"
           pushd flutter
           flutter build appbundle "--${{ env.reltype }}" --target-platform android-arm64,android-arm,android-x64
           popd
