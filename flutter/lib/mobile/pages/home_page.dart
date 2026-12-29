@@ -7,6 +7,7 @@ import '../../common.dart';
 import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
+import '../widgets/ouverture.dart';
 import 'connection_page.dart';
 import 'horizondesk_page.dart';
 
@@ -67,7 +68,11 @@ class HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (isAndroid && !_advanced) {
-      return HorizonDeskPage(onAdvanced: () => setState(() => _advanced = true));
+      return Stack(children: [
+        Positioned.fill(
+            child: HorizonDeskPage(onAdvanced: () => setState(() => _advanced = true))),
+        const Positioned.fill(child: Ouverture()),
+      ]);
     }
     return WillPopScope(
         onWillPop: () async {

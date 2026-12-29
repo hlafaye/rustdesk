@@ -1,0 +1,29 @@
+# HorizonDesk — essais rapides de l'ouverture animée (quelques minutes, sans fabriquer l'APK).
+name: HorizonDesk — essais de l'ouverture
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "flutter/lib/mobile/widgets/ouverture.dart"
+      - "flutter/test/ouverture_test.dart"
+      - ".github/workflows/horizondesk-essais.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ouverture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version: "3.24.5"
+      - working-directory: flutter
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/mobile/widgets/ouverture.dart test/ouverture_test.dart
+          flutter test test/ouverture_test.dart
